@@ -6,8 +6,8 @@
   <title>Настало время украсить новогоднюю елку последней деталью!</title>
   <style>
     :root {
-      --night-top: #071226;
-      --night-mid: #102544;
+      --night-top: #101638;
+      --night-mid: #202b58;
       --red-accent: #c9242b;
       --red-deep: #8c141a;
       --warm-gold: #ffd275;
@@ -29,14 +29,16 @@
       background: linear-gradient(180deg, var(--night-top) 0%, var(--night-mid) 58%, #1a3354 100%);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       color: #fff8eb;
-      overflow-x: auto;
+      overflow-x: hidden;
     }
 
     .page {
       position: relative;
       min-height: 100vh;
       width: 100%;
-      min-width: 1040px;
+      min-width: 0;
+      isolation: isolate;
+      background: radial-gradient(ellipse at 50% 42%, rgba(68, 91, 157, 0.30), transparent 58%);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -61,11 +63,11 @@
       z-index: 5;
       margin-top: 28px;
       margin-bottom: 6px;
-      min-width: 360px;
-      max-width: 820px;
-      padding: 14px 32px;
+      width: min(92vw, 820px);
+      min-width: 0;
+      padding: clamp(10px, 2vw, 16px) clamp(14px, 4vw, 32px);
       text-align: center;
-      font-size: 32px;
+      font-size: clamp(18px, 3.2vw, 32px);
       font-weight: 700;
       letter-spacing: 0.03em;
       color: var(--warm-gold);
@@ -78,8 +80,9 @@
     /* Основная сцена с ёлкой, слотами и звездой */
     .scene {
       position: relative;
-      width: 1000px;
-      height: 1120px;
+      width: min(100%, 1000px);
+      height: auto;
+      aspect-ratio: 1000 / 1120;
       z-index: 4;
       flex-shrink: 0;
     }
@@ -129,8 +132,8 @@
 
     .ornament-slot {
       position: absolute;
-      width: 92px;
-      height: 92px;
+      width: 9.2%;
+      height: 8.2%;
       transform: translate(-50%, -50%);
       display: flex;
       align-items: center;
@@ -156,10 +159,10 @@
     /* Зона притяжения на верхушке */
     .top-target {
       position: absolute;
-      left: 500px;
-      top: 76px;
-      width: 112px;
-      height: 112px;
+      left: 50%;
+      top: 6.7857%;
+      width: 11.2%;
+      height: 10%;
       transform: translate(-50%, -50%);
       border-radius: 50%;
       z-index: 7;
@@ -183,10 +186,11 @@
     /* Перетаскиваемая звезда (лежит на снегу справа внизу) */
     .star {
       position: absolute;
-      left: 775px;
-      top: 1022px;
-      width: 108px;
-      height: 108px;
+      left: 77.5%;
+      top: 91.25%;
+      width: 10.8%;
+      height: auto;
+      aspect-ratio: 1;
       transform: translate(-50%, -50%) rotate(-12deg);
       z-index: 12;
       cursor: grab;
@@ -253,6 +257,108 @@
       object-fit: contain;
       filter: drop-shadow(0 16px 36px rgba(0, 0, 0, 0.55));
     }
+
+    /* Праздничный фон: сияние, северное сияние и мерцающий снег */
+    .page::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 12% 30%, rgba(255, 91, 125, .22), transparent 28%),
+        radial-gradient(ellipse at 88% 24%, rgba(79, 205, 220, .22), transparent 30%),
+        radial-gradient(ellipse at 50% 4%, rgba(255, 205, 116, .16), transparent 34%),
+        radial-gradient(ellipse at 50% 68%, rgba(64, 113, 181, .28), transparent 48%);
+    }
+
+    .page::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: .8;
+      background-image:
+        radial-gradient(circle, rgba(255,255,255,.95) 1px, transparent 1.8px),
+        radial-gradient(circle, rgba(255,226,169,.9) 1.3px, transparent 2px),
+        radial-gradient(circle, rgba(183,225,255,.85) 1px, transparent 1.8px);
+      background-size: 117px 139px, 193px 181px, 251px 217px;
+      background-position: 12px 20px, 75px 44px, 31px 103px;
+      animation: starDrift 24s linear infinite;
+    }
+
+    @keyframes starDrift {
+      from { background-position: 12px 20px, 75px 44px, 31px 103px; }
+      to { background-position: 12px 159px, 75px 225px, 31px 320px; }
+    }
+
+    .banner-slot, .scene, .top-garland, .snow-hills {
+      position: relative;
+    }
+
+    .banner-slot { z-index: 5; }
+    .scene { z-index: 4; }
+    .top-garland { position: absolute; z-index: 2; }
+    .snow-hills { position: absolute; z-index: 3; }
+
+
+    /* Санта на санях пролетает над зимней сценой */
+    .santa-flight {
+      position: absolute;
+      top: clamp(105px, 15vh, 185px);
+      left: 0;
+      width: clamp(220px, 30vw, 390px);
+      height: auto;
+      z-index: 3;
+      pointer-events: none;
+      overflow: visible;
+      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .28));
+      animation: santaJourney 27s linear infinite;
+    }
+
+    @keyframes santaJourney {
+      0% { transform: translateX(-115%) translateY(0) rotate(-2deg); }
+      18% { transform: translateX(12vw) translateY(-10px) rotate(0deg); }
+      52% { transform: translateX(48vw) translateY(7px) rotate(1deg); }
+      82% { transform: translateX(82vw) translateY(-8px) rotate(-1deg); }
+      100% { transform: translateX(calc(100vw + 115%)) translateY(0) rotate(0deg); }
+    }
+
+    @media (max-width: 600px) {
+      .santa-flight {
+        top: 105px;
+        width: clamp(185px, 48vw, 270px);
+        animation-duration: 22s;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .santa-flight { animation: none; left: 55%; transform: translateX(-50%); }
+    }
+
+    @media (max-width: 600px) {
+      .page { padding: 12px 8px 24px; }
+      .banner-slot {
+        margin-top: 42px;
+        margin-bottom: 10px;
+        border-width: 2px;
+        border-radius: 14px;
+        letter-spacing: 0;
+      }
+      .top-garland { height: 90px; }
+      .ornament-slot img { filter: drop-shadow(0 2px 4px rgba(0,0,0,.35)); }
+      .star { touch-action: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -281,6 +387,84 @@
         <circle cx="1300" cy="60" r="6" />
         <circle cx="1375" cy="40" r="7" />
       </g>
+    </svg>
+
+
+    <!-- Летящий Санта, упряжка оленей и мешок с подарками -->
+    <svg class="santa-flight" viewBox="0 0 620 210" role="img" aria-label="Санта-Клаус летит на санях с оленями и подарками">
+      <defs>
+        <linearGradient id="sleighRed" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ff6268"/>
+          <stop offset="1" stop-color="#a9142b"/>
+        </linearGradient>
+        <linearGradient id="santaCoat" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ff4b55"/>
+          <stop offset="1" stop-color="#b91832"/>
+        </linearGradient>
+      </defs>
+      <!-- Лёгкие линии упряжи -->
+      <path d="M145 116 Q190 80 235 105 T330 103" fill="none" stroke="#f7d58d" stroke-width="2.5" stroke-dasharray="5 5" opacity=".9"/>
+      <!-- Три сказочных оленя -->
+      <g stroke="#6c382b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+        <g transform="translate(55 47)">
+          <path d="M35 42 Q55 24 83 40 L99 52 79 66 49 62Z" fill="#b9784d"/>
+          <path d="M91 46 Q103 34 113 40 L119 54 104 61 91 56Z" fill="#c98a5b"/>
+          <path d="M111 42 Q117 22 109 10 M111 27 Q126 22 129 12 M107 27 Q95 22 94 12" fill="none" stroke="#d7a66f" stroke-width="5"/>
+          <path d="M53 59 L48 91 M76 61 L78 91 M100 58 L105 85" fill="none" stroke="#6c382b" stroke-width="5"/>
+          <path d="M38 43 Q22 27 16 39" fill="none" stroke="#6c382b" stroke-width="4"/>
+          <circle cx="112" cy="49" r="3" fill="#fff2d6" stroke="none"/>
+          <circle cx="122" cy="56" r="5" fill="#e53d4e" stroke="none"/>
+        </g>
+        <g transform="translate(165 34) scale(.92)">
+          <path d="M35 42 Q55 24 83 40 L99 52 79 66 49 62Z" fill="#c28757"/>
+          <path d="M91 46 Q103 34 113 40 L119 54 104 61 91 56Z" fill="#d19a68"/>
+          <path d="M111 42 Q117 22 109 10 M111 27 Q126 22 129 12 M107 27 Q95 22 94 12" fill="none" stroke="#d7a66f" stroke-width="5"/>
+          <path d="M53 59 L48 91 M76 61 L78 91 M100 58 L105 85" fill="none" stroke="#6c382b" stroke-width="5"/>
+          <path d="M38 43 Q22 27 16 39" fill="none" stroke="#6c382b" stroke-width="4"/>
+          <circle cx="112" cy="49" r="3" fill="#fff2d6" stroke="none"/>
+          <circle cx="122" cy="56" r="5" fill="#e53d4e" stroke="none"/>
+        </g>
+        <g transform="translate(275 47) scale(.82)">
+          <path d="M35 42 Q55 24 83 40 L99 52 79 66 49 62Z" fill="#b9784d"/>
+          <path d="M91 46 Q103 34 113 40 L119 54 104 61 91 56Z" fill="#c98a5b"/>
+          <path d="M111 42 Q117 22 109 10 M111 27 Q126 22 129 12 M107 27 Q95 22 94 12" fill="none" stroke="#d7a66f" stroke-width="5"/>
+          <path d="M53 59 L48 91 M76 61 L78 91 M100 58 L105 85" fill="none" stroke="#6c382b" stroke-width="5"/>
+          <path d="M38 43 Q22 27 16 39" fill="none" stroke="#6c382b" stroke-width="4"/>
+          <circle cx="112" cy="49" r="3" fill="#fff2d6" stroke="none"/>
+          <circle cx="122" cy="56" r="5" fill="#e53d4e" stroke="none"/>
+        </g>
+      </g>
+      <!-- Колокольчики на упряжке -->
+      <g fill="#ffd275" stroke="#a86b24" stroke-width="1.5"><circle cx="154" cy="111" r="5"/><circle cx="265" cy="100" r="5"/><circle cx="354" cy="111" r="5"/></g>
+      <!-- Сани -->
+      <g transform="translate(385 82)">
+        <path d="M10 78 Q68 100 157 74 L148 91 Q74 120 18 94 Q-3 87 10 78Z" fill="none" stroke="#ffd275" stroke-width="7" stroke-linecap="round"/>
+        <path d="M22 35 Q70 22 135 40 L151 78 Q83 96 23 72Z" fill="url(#sleighRed)" stroke="#ffd275" stroke-width="4"/>
+        <path d="M35 39 Q75 50 133 42" fill="none" stroke="#ffd9a0" stroke-width="4"/>
+        <!-- Подарки -->
+        <g stroke="#fff0c8" stroke-width="2">
+          <rect x="39" y="7" width="38" height="32" rx="4" fill="#28a77c"/>
+          <path d="M58 7 V39 M39 20 H77" stroke="#f8d16f" stroke-width="5"/>
+          <path d="M58 8 C42 -4 42 -10 53 -10 C61 -10 61 0 58 8 C65 -5 76 -7 77 0 C78 7 67 9 58 8Z" fill="#f8d16f"/>
+          <rect x="85" y="18" width="42" height="24" rx="4" fill="#5a9ee8"/>
+          <path d="M106 18 V42 M85 29 H127" stroke="#fff0c8" stroke-width="4"/>
+        </g>
+        <!-- Санта -->
+        <g transform="translate(91 -28)">
+          <path d="M8 50 Q16 23 47 29 Q70 34 72 60 L63 80 19 77Z" fill="url(#santaCoat)" stroke="#8f1b2b" stroke-width="3"/>
+          <circle cx="42" cy="27" r="23" fill="#f4c39b"/>
+          <path d="M19 22 Q22 -8 52 2 Q69 8 67 29 Q51 14 19 22Z" fill="#d9233e"/>
+          <path d="M18 22 Q43 10 68 28" fill="none" stroke="#fff4e8" stroke-width="9" stroke-linecap="round"/>
+          <circle cx="67" cy="29" r="7" fill="#fff4e8"/>
+          <path d="M22 38 Q42 64 64 40 Q62 70 42 71 Q25 65 22 38Z" fill="#fff4e8"/>
+          <circle cx="34" cy="28" r="2.5" fill="#49302d"/><circle cx="51" cy="28" r="2.5" fill="#49302d"/>
+          <circle cx="43" cy="37" r="4" fill="#e88a72"/>
+          <path d="M22 52 L5 63 M62 53 L77 62" stroke="#f4c39b" stroke-width="9" stroke-linecap="round"/>
+          <path d="M19 77 H65" stroke="#fff4e8" stroke-width="9" stroke-linecap="round"/>
+        </g>
+      </g>
+      <!-- Искры позади саней -->
+      <g fill="#ffe6a5"><path d="M8 15 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4Z"/><circle cx="345" cy="28" r="4"/><circle cx="365" cy="52" r="2.5"/></g>
     </svg>
 
     <!-- Место для вашей надписи -->
@@ -426,8 +610,8 @@
         const slot = document.createElement("div");
         slot.className = "ornament-slot";
         slot.dataset.slot = String(slotIndex + 1);
-        slot.style.left = `${x}px`;
-        slot.style.top = `${row.y}px`;
+        slot.style.left = `${x / 10}%`;
+        slot.style.top = `${row.y / 11.2}%`;
 
         const src = ORNAMENT_IMAGES[slotIndex];
         if (src) {
@@ -449,7 +633,7 @@
     modal.addEventListener("click", () => modal.classList.remove("open"));
 
     // Лампочки на гирляндах ёлки
-    const SVG_NS = "http://w3.org";
+    const SVG_NS = "http://www.w3.org/2000/svg";
     const bulbsGroup = document.getElementById("treeBulbs");
     const GARLANDS = [
       { x1: 392, x2: 608, y: 182, sag: 24, n: 6 },
@@ -494,8 +678,8 @@
     function getSceneCoords(clientX, clientY) {
       const rect = scene.getBoundingClientRect();
       return {
-        x: clientX - rect.left,
-        y: clientY - rect.top
+        x: (clientX - rect.left) * (1000 / rect.width),
+        y: (clientY - rect.top) * (1120 / rect.height)
       };
     }
 
@@ -509,11 +693,11 @@
     star.addEventListener("pointermove", (e) => {
       if (!dragging) return;
       const pos = getSceneCoords(e.clientX, e.clientY);
-      star.style.left = `${pos.x}px`;
-      star.style.top = `${pos.y}px`;
+      star.style.left = `${pos.x / 10}%`;
+      star.style.top = `${pos.y / 11.2}%`;
     });
 
-    star.addEventListener("pointerup", (e) => {
+    function finishDrag(e) {
       if (!dragging) return;
       dragging = false;
       star.classList.remove("dragging");
@@ -523,16 +707,19 @@
 
       if (dist <= SNAP_RADIUS) {
         placed = true;
-        star.style.left = `${TOP_POS.x}px`;
-        star.style.top = `${TOP_POS.y}px`;
+        star.style.left = `${TOP_POS.x / 10}%`;
+        star.style.top = `${TOP_POS.y / 11.2}%`;
         star.classList.add("placed");
         scene.classList.add("lit");
         launchConfetti();
       } else {
-        star.style.left = `${START_POS.x}px`;
-        star.style.top = `${START_POS.y}px`;
+        star.style.left = `${START_POS.x / 10}%`;
+        star.style.top = `${START_POS.y / 11.2}%`;
       }
-    });
+    }
+
+    star.addEventListener("pointerup", finishDrag);
+    star.addEventListener("pointercancel", finishDrag);
 
     // Две хлопушки с конфетти слева и справа
     const canvas = document.getElementById("confetti");
@@ -541,8 +728,12 @@
     let animId = null;
 
     function resizeCanvas() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(window.innerWidth * dpr);
+      canvas.height = Math.round(window.innerHeight * dpr);
+      canvas.style.width = `${window.innerWidth}px`;
+      canvas.style.height = `${window.innerHeight}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     window.addEventListener("resize", resizeCanvas);
     resizeCanvas();
@@ -552,8 +743,8 @@
       pieces = [];
 
       const origins = [
-        { x: canvas.width * 0.08, y: canvas.height * 0.85, baseAngle: -1.05 },
-        { x: canvas.width * 0.92, y: canvas.height * 0.85, baseAngle: -2.09 }
+        { x: window.innerWidth * 0.08, y: window.innerHeight * 0.82, baseAngle: -1.05 },
+        { x: window.innerWidth * 0.92, y: window.innerHeight * 0.82, baseAngle: -2.09 }
       ];
 
       origins.forEach((origin) => {
