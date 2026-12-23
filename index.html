@@ -708,7 +708,7 @@
 
       <div class="popup-message" id="popupMessage">
         <!-- твоя надпись в окошке -->
-        Раз-два-три! Ёлочка, гори! Под елочкой обнаружен мешочек, а нем 500 йен! Скорее делай скриншот и отправляй Ханме в лс!
+        Раз-два-три! Ёлочка, гори! Под ёлочкой обнаружен мешочек, а в нём 500 йен! Скорее делай скриншот и отправляй Ханме в лс!
       </div>
       <div class="popup-bottom-decor" aria-hidden="true">✦ ❄ ✦</div>
     </div>
@@ -892,6 +892,7 @@
     const ctx = canvas.getContext("2d");
     let pieces = [];
     let animId = null;
+    let lastFrameTime = 0;
     let celebrationShown = false;
     const celebrationOverlay = document.getElementById("celebrationOverlay");
 
@@ -903,7 +904,8 @@
     }
 
     function resizeCanvas() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // Ограничиваем плотность canvas: на ноутбуках с Retina это снижает нагрузку.
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.round(window.innerWidth * dpr);
       canvas.height = Math.round(window.innerHeight * dpr);
       canvas.style.width = `${window.innerWidth}px`;
@@ -911,6 +913,12 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     window.addEventListener("resize", resizeCanvas);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && pieces.length && !animId) {
+        lastFrameTime = 0;
+        animId = requestAnimationFrame(tickConfetti);
+      }
+    });
     resizeCanvas();
 
     function launchConfetti() {
@@ -923,38 +931,46 @@
       ];
 
       origins.forEach((origin) => {
-        for (let i = 0; i < 95; i++) {
-          const angle = origin.baseAngle + (Math.random() - 0.5) * 0.72;
-          const speed = 9 + Math.random() * 11;
+        for (let i = 0; i < 72; i++) {
+          const angle = origin.baseAngle + (Math.random() - 0.5) * 0.58;
+          // Более спокойный разлёт: скорость задана в условных пикселях за 60 Гц.
+          const speed = 5.2 + Math.random() * 4.2;
           pieces.push({
             x: origin.x,
             y: origin.y,
             vx: Math.cos(angle) * speed,
             vy: Math.sin(angle) * speed,
-            w: 7 + Math.random() * 6,
-            h: 4 + Math.random() * 5,
+            w: 6 + Math.random() * 4,
+            h: 3 + Math.random() * 3,
             color: colors[i % colors.length],
             rot: Math.random() * Math.PI * 2,
-            vrot: (Math.random() - 0.5) * 0.25,
-            life: 160 + Math.random() * 80
+            vrot: (Math.random() - 0.5) * 0.13,
+            life: 190 + Math.random() * 45
           });
         }
       });
 
-      if (!animId) tickConfetti();
+      if (!animId) {
+        lastFrameTime = 0;
+        animId = requestAnimationFrame(tickConfetti);
+      }
     }
 
-    function tickConfetti() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    function tickConfetti(timestamp) {
+      // Приводим физику к 60 кадрам/с, чтобы скорость не зависела от монитора.
+      const delta = lastFrameTime ? Math.min((timestamp - lastFrameTime) / 16.667, 2) : 1;
+      lastFrameTime = timestamp;
+
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
       pieces = pieces.filter((p) => p.life > 0 && p.y < window.innerHeight + 40);
 
       pieces.forEach((p) => {
-        p.vy += 0.22;
-        p.vx *= 0.992;
-        p.x += p.vx;
-        p.y += p.vy;
-        p.rot += p.vrot;
-        p.life -= 1;
+        p.vy += 0.14 * delta;
+        p.vx *= Math.pow(0.986, delta);
+        p.x += p.vx * delta;
+        p.y += p.vy * delta;
+        p.rot += p.vrot * delta;
+        p.life -= delta;
 
         ctx.save();
         ctx.translate(p.x, p.y);
@@ -968,6 +984,7 @@
         animId = requestAnimationFrame(tickConfetti);
       } else {
         animId = null;
+        lastFrameTime = 0;
         ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
         // Небольшая пауза после хлопка — затем появляется поздравительное окно.
         window.setTimeout(showCelebrationPopup, 350);
